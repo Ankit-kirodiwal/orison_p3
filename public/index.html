@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F7F6F3;
+      --surface: #FFFFFF;
+      --border: #E4E2DB;
+      --border-hover: #C8C5BC;
+      --text: #1A1916;
+      --text-muted: #7A7870;
+      --text-hint: #ADA9A0;
+      --accent: #1A1916;
+      --teal: #1D9E75;
+      --teal-bg: #EAF7F2;
+      --teal-text: #0F6E56;
+      --red-bg: #FCEBEB;
+      --red-text: #791F1F;
+      --amber-bg: #FAEEDA;
+      --amber-text: #633806;
+      --green-bg: #EAF3DE;
+      --green-text: #27500A;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .app { max-width: 640px; margin: 0 auto; }
+
+    /* Header */
+    .header { margin-bottom: 2rem; }
+    .header h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.5px; }
+    .header p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Form */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .form-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; display: block; }
+
+    .form-group { margin-bottom: 12px; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(26,25,22,0.08);
+    }
+    textarea { resize: none; height: 72px; line-height: 1.5; }
+
+    .form-row { display: flex; gap: 10px; align-items: flex-end; }
+    .form-row select { flex: 1; height: 40px; }
+    .btn-add {
+      height: 40px; padding: 0 20px;
+      background: var(--accent); color: white;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+      border: none; border-radius: var(--radius-sm); cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-add:hover { opacity: 0.85; }
+    .btn-add:active { transform: scale(0.97); }
+
+    /* Filters */
+    .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 5px 14px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+      border-radius: 99px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+    }
+    .filter-btn.active { background: var(--text); color: white; border-color: transparent; }
+    .filter-btn:hover:not(.active) { background: var(--surface); border-color: var(--border-hover); }
+    .stats-badge {
+      margin-left: auto; font-size: 12px; color: var(--text-hint);
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* Task list */
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      display: flex; gap: 12px; align-items: flex-start;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, opacity 0.2s;
+      animation: fadeUp 0.2s ease;
+    }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+    .task-card:hover { border-color: var(--border-hover); }
+    .task-card.done { opacity: 0.5; }
+
+    .checkbox {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid var(--border-hover);
+      cursor: pointer; flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; background: transparent;
+    }
+    .checkbox.checked { background: var(--teal); border-color: var(--teal); }
+    .checkbox.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 700; }
+
+    .task-body { flex: 1; min-width: 0; }
+    .task-name { font-size: 15px; font-weight: 500; line-height: 1.4; }
+    .done .task-name { text-decoration: line-through; color: var(--text-muted); }
+    .task-desc { font-size: 13px; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+    .task-meta { font-size: 11px; color: var(--text-hint); margin-top: 6px; font-family: 'DM Mono', monospace; }
+
+    .badges { display: inline-flex; gap: 5px; flex-wrap: wrap; margin-left: 6px; vertical-align: middle; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 500;
+    }
+    .badge-high { background: var(--red-bg); color: var(--red-text); }
+    .badge-med  { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-low  { background: var(--green-bg); color: var(--green-text); }
+
+    .btn-delete {
+      width: 32px; height: 32px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: transparent; cursor: pointer; color: var(--text-hint);
+      transition: all 0.15s; font-size: 15px;
+    }
+    .btn-delete:hover { background: var(--red-bg); color: var(--red-text); border-color: #F09595; }
+
+    /* Empty state */
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+    .empty-icon { font-size: 42px; margin-bottom: 10px; }
+
+    /* Clear done btn */
+    .clear-btn {
+      width: 100%; margin-top: 6px; padding: 10px;
+      font-size: 13px; font-family: 'DM Sans', sans-serif;
+      color: var(--text-muted); background: transparent;
+      border: 1px dashed var(--border); border-radius: var(--radius-sm);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .clear-btn:hover { background: var(--red-bg); color: var(--red-text); border-color: #F09595; border-style: solid; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: white; padding: 10px 20px;
+      border-radius: 99px; font-size: 13px; font-weight: 500;
+      opacity: 0; transition: opacity 0.2s; pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Loading */
+    .loading { text-align: center; padding: 2rem; color: var(--text-hint); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <h1>📝 My Tasks</h1>
+    <p>Your personal to-do list — powered by Node.js &amp; JSON database</p>
+  </div>
+
+  <!-- Add Task Form -->
+  <div class="form-card">
+    <div class="form-group">
+      <label class="form-label" for="task-name">Task name</label>
+      <input type="text" id="task-name" placeholder="What needs to be done?" maxlength="120" autocomplete="off" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="task-desc">Description</label>
+      <textarea id="task-desc" placeholder="Optional details..."></textarea>
+    </div>
+    <div class="form-row">
+      <div style="flex:1">
+        <label class="form-label" for="task-priority">Priority</label>
+        <select id="task-priority">
+          <option value="med">⚡ Medium</option>
+          <option value="high">🔴 High</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+      <button class="btn-add" onclick="addTask()">＋ Add Task</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="toolbar">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" data-filter="active" onclick="setFilter('active', this)">Active</button>
+    <button class="filter-btn" data-filter="done" onclick="setFilter('done', this)">Completed</button>
+    <span class="stats-badge" id="stats"></span>
+  </div>
+
+  <!-- Task List -->
+  <div class="task-list" id="task-list">
+    <div class="loading">Loading tasks...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '/api/tasks';
+  let tasks = [];
+  let filter = 'all';
+
+  function fmt(iso) {
+    return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  async function loadTasks() {
+    try {
+      const res = await fetch(API);
+      tasks = await res.json();
+      render();
+    } catch (e) {
+      document.getElementById('task-list').innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div><p>Could not connect to server.<br>Make sure <b>server.js</b> is running.</p></div>';
+    }
+  }
+
+  async function addTask() {
+    const name = document.getElementById('task-name').value.trim();
+    if (!name) { document.getElementById('task-name').focus(); return; }
+    const description = document.getElementById('task-desc').value.trim();
+    const priority = document.getElementById('task-priority').value;
+
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description, priority })
+    });
+    const task = await res.json();
+    tasks.unshift(task);
+    document.getElementById('task-name').value = '';
+    document.getElementById('task-desc').value = '';
+    render();
+    toast('Task added!');
+  }
+
+  async function toggleTask(id) {
+    const res = await fetch(`${API}/${id}/toggle`, { method: 'PATCH' });
+    const updated = await res.json();
+    const idx = tasks.findIndex(t => t.id === id);
+    if (idx !== -1) tasks[idx] = updated;
+    render();
+  }
+
+  async function deleteTask(id) {
+    await fetch(`${API}/${id}`, { method: 'DELETE' });
+    tasks = tasks.filter(t => t.id !== id);
+    render();
+    toast('Task deleted.');
+  }
+
+  async function clearDone() {
+    await fetch(`${API}/done/all`, { method: 'DELETE' });
+    tasks = tasks.filter(t => !t.done);
+    render();
+    toast('Completed tasks cleared.');
+  }
+
+  function setFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function render() {
+    const visible = tasks.filter(t => {
+      if (filter === 'active') return !t.done;
+      if (filter === 'done') return t.done;
+      return true;
+    });
+
+    const done = tasks.filter(t => t.done).length;
+    document.getElementById('stats').textContent = `${done} / ${tasks.length} done`;
+
+    const list = document.getElementById('task-list');
+    if (!visible.length) {
+      list.innerHTML = `<div class="empty">
+        <div class="empty-icon">${filter==='done'?'🎉':filter==='active'?'✅':'📭'}</div>
+        <p>${filter==='done'?'No completed tasks yet.':filter==='active'?'All caught up — nothing active!':'No tasks yet. Add one above!'}</p>
+      </div>`;
+      return;
+    }
+
+    const priorityLabel = { high: 'High', med: 'Medium', low: 'Low' };
+    const priorityClass = { high: 'badge-high', med: 'badge-med', low: 'badge-low' };
+
+    list.innerHTML = visible.map(t => `
+      <div class="task-card ${t.done ? 'done' : ''}" id="task-${t.id}">
+        <div class="checkbox ${t.done ? 'checked' : ''}"
+             onclick="toggleTask(${t.id})"
+             title="${t.done ? 'Mark incomplete' : 'Mark complete'}"></div>
+        <div class="task-body">
+          <div class="task-name">
+            ${escHtml(t.name)}
+            <span class="badges">
+              <span class="badge ${priorityClass[t.priority] || 'badge-med'}">${priorityLabel[t.priority] || 'Medium'}</span>
+            </span>
+          </div>
+          ${t.description ? `<div class="task-desc">${escHtml(t.description)}</div>` : ''}
+          <div class="task-meta">Added ${fmt(t.createdAt)}</div>
+        </div>
+        <button class="btn-delete" onclick="deleteTask(${t.id})" title="Delete task">🗑</button>
+      </div>
+    `).join('');
+
+    if (done > 0 && filter !== 'active') {
+      list.innerHTML += `<button class="clear-btn" onclick="clearDone()">🗑 Clear ${done} completed task${done>1?'s':''}</button>`;
+    }
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Enter key to add
+  document.getElementById('task-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); addTask(); }
+  });
+
+  loadTasks();
+</script>
+</body>
+</html>
